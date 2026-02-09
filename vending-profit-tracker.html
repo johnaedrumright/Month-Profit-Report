@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Monthly Profit Tracker</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;700&display=swap" rel="stylesheet">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: transparent;
+      padding: 20px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+    }
+
+    .tracker {
+      width: 100%;
+      max-width: 500px;
+      background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+      border-radius: 20px;
+      padding: 32px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+    }
+
+    .header {
+      text-align: center;
+      margin-bottom: 24px;
+    }
+
+    .title {
+      color: #ffffff;
+      font-size: 14px;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      opacity: 0.7;
+      margin-bottom: 8px;
+    }
+
+    .amount {
+      color: #00d4aa;
+      font-size: 48px;
+      font-weight: 700;
+    }
+
+    .goal-text {
+      color: #ffffff;
+      font-size: 16px;
+      opacity: 0.5;
+      margin-top: 4px;
+    }
+
+    .progress-container {
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 50px;
+      height: 24px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .progress-bar {
+      height: 100%;
+      border-radius: 50px;
+      background: linear-gradient(90deg, #00d4aa 0%, #00f5c4 50%, #7fff00 100%);
+      width: 0%;
+      transition: width 1.5s cubic-bezier(0.4, 0, 0.2, 1);
+      position: relative;
+      box-shadow: 0 0 20px rgba(0, 212, 170, 0.5);
+    }
+
+    .progress-bar::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: linear-gradient(
+        90deg,
+        transparent 0%,
+        rgba(255, 255, 255, 0.3) 50%,
+        transparent 100%
+      );
+      animation: shimmer 2s infinite;
+    }
+
+    @keyframes shimmer {
+      0% { transform: translateX(-100%); }
+      100% { transform: translateX(100%); }
+    }
+
+    .stats {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 20px;
+    }
+
+    .stat {
+      text-align: center;
+    }
+
+    .stat-value {
+      color: #ffffff;
+      font-size: 20px;
+      font-weight: 700;
+    }
+
+    .stat-label {
+      color: #ffffff;
+      font-size: 12px;
+      opacity: 0.5;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-top: 4px;
+    }
+
+    .percentage {
+      color: #00d4aa;
+    }
+  </style>
+</head>
+<body>
+  <div class="tracker">
+    <div class="header">
+      <div class="title">Monthly Profit</div>
+      <div class="amount" id="current-amount">$0</div>
+      <div class="goal-text">of $10,000 goal</div>
+    </div>
+    
+    <div class="progress-container">
+      <div class="progress-bar" id="progress-bar"></div>
+    </div>
+    
+    <div class="stats">
+      <div class="stat">
+        <div class="stat-value percentage" id="percentage">0%</div>
+        <div class="stat-label">Complete</div>
+      </div>
+      <div class="stat">
+        <div class="stat-value" id="remaining">$10,000</div>
+        <div class="stat-label">Remaining</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ========================================
+    // 🎯 UPDATE THIS NUMBER EACH MONTH
+    // ========================================
+    const CURRENT_PROFIT = 3750;  // <-- Change this to your current profit
+    const GOAL = 10000;
+    // ========================================
+
+    function formatCurrency(amount) {
+      return '$' + amount.toLocaleString('en-US');
+    }
+
+    function animateValue(element, start, end, duration, formatter) {
+      const startTime = performance.now();
+      
+      function update(currentTime) {
+        const elapsed = currentTime - startTime;
+        const progress = Math.min(elapsed / duration, 1);
+        const easeProgress = 1 - Math.pow(1 - progress, 3);
+        const current = Math.floor(start + (end - start) * easeProgress);
+        
+        element.textContent = formatter(current);
+        
+        if (progress < 1) {
+          requestAnimationFrame(update);
+        }
+      }
+      
+      requestAnimationFrame(update);
+    }
+
+    function init() {
+      const percentage = Math.min((CURRENT_PROFIT / GOAL) * 100, 100);
+      const remaining = Math.max(GOAL - CURRENT_PROFIT, 0);
+
+      // Animate after a short delay
+      setTimeout(() => {
+        // Animate the progress bar
+        document.getElementById('progress-bar').style.width = percentage + '%';
+        
+        // Animate the numbers
+        animateValue(
+          document.getElementById('current-amount'),
+          0,
+          CURRENT_PROFIT,
+          1500,
+          formatCurrency
+        );
+        
+        animateValue(
+          document.getElementById('percentage'),
+          0,
+          Math.round(percentage),
+          1500,
+          (val) => val + '%'
+        );
+        
+        animateValue(
+          document.getElementById('remaining'),
+          GOAL,
+          remaining,
+          1500,
+          formatCurrency
+        );
+      }, 300);
+    }
+
+    init();
+  </script>
+</body>
+</html>
